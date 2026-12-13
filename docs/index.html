@@ -22,6 +22,16 @@
           <h1 id="scene-title" tabindex="-1" hidden></h1>
           <div id="prose"><p>Opening the story…</p></div>
         </article>
+        <div class="walk" hidden>
+          <p id="walk-status" role="status"></p>
+          <form id="steps-form">
+            <label for="steps">Today you've walked...</label>
+            <div class="entry">
+              <input id="steps" type="text" inputmode="numeric" autocomplete="off" required disabled>
+              <button type="submit" disabled>Add steps</button>
+            </div>
+          </form>
+        </div>
         <nav class="choices" aria-label="Continue the story"></nav>
       </section>
       <p class="notice" id="notice" role="status" hidden></p>
