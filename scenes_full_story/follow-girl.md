@@ -8,8 +8,8 @@ The smell of blood and other fluids hits you. Screaming feels the space.
 
 ## Choices
 
-- [You change and light the incense and bring it by her face. "Breath, breath".](incense.md)
-- Refill the teapot, place it on the stove.
+- [You change and light the incense.](incense.md)
+- [Refill the teapot, place it on the stove.](tea.md)
 
 
 
