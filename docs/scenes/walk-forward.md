@@ -1,4 +1,4 @@
-The path gently slopes upward through grassy hills. 
+The path gently slopes upward through grassy hills, approaching the treeline. 
 
 The trees are tall, in shades of brown and red, the small green leaves hang high overhead.
 

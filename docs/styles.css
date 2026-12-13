@@ -51,6 +51,26 @@ h2 { margin: 1.6em 0 .7em; font-size: 1.3rem; font-weight: 400; }
 #prose p:last-child { margin-bottom: 0; }
 blockquote { margin: 1.4em 0; padding-inline: 20px; border-inline: 1px solid var(--accent); color: #c9c4ba; font-style: italic; }
 .choices { display: grid; gap: 12px; padding-top: 18px; }
+.choices:empty { display: none; }
+.walk { width: min(100%, 22rem); margin-inline: auto; }
+#walk-status { margin: 0; color: var(--accent); }
+#walk-status:not(:empty) { margin-bottom: 14px; }
+#steps-form label { font-size: .95rem; }
+.entry { display: flex; gap: 10px; margin-top: 10px; }
+.entry input, .entry button {
+  min-width: 0;
+  min-height: 50px;
+  padding: 10px 14px;
+  border: 1px solid #74736a;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+.entry input { flex: 1; width: 0; text-align: center; }
+.entry button { background: var(--accent); color: var(--background); cursor: pointer; }
+.walk :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.walk :disabled { opacity: .4; cursor: default; }
 .choice {
   display: grid;
   grid-template-columns: 1em minmax(0, 1fr) 1em;

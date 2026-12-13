@@ -1,0 +1,108 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { parseScene } from "../docs/scene.js";
+import { createProgress, preloadScenes } from "../docs/reader.js";
+import {
+  JOURNEY_SCENES, WALKING_TARGETS, addSteps, arrive, choicesFor, currentWalk, restoreJourney
+} from "../docs/walking.js";
+
+test("the fourth return can open the ending after the preview server stops", async () => {
+  let online = true;
+  const load = preloadScenes(JOURNEY_SCENES, async name => {
+    if (!online) throw new Error("Server stopped");
+    const source = await readFile(new URL(`../docs/scenes/${name}`, import.meta.url), "utf8");
+    return parseScene(source);
+  });
+  online = false;
+  const state = arrive({ collected: ["left.md", "right.md", "forward.md"] }, "back.md");
+  const gift = await load(state.scene);
+  const [back] = choicesFor(state, gift.choices);
+  assert.equal(back.target, "ending.md");
+  const ending = await load(back.target);
+  assert.ok(ending.blocks.length > 0);
+  assert.equal(ending.choices.length, 0);
+});
+
+test("an unavailable ending can be retried without restarting the walk", async () => {
+  let online = false;
+  const load = preloadScenes(["ending.md"], async name => {
+    if (!online) throw new Error("Unavailable");
+    return { id: name };
+  });
+  await assert.rejects(load("ending.md"), /Unavailable/);
+  online = true;
+  assert.equal((await load("ending.md")).id, "ending.md");
+  online = false;
+  assert.equal((await load("ending.md")).id, "ending.md");
+});
+
+test("step entries accumulate and stay complete after a reload", () => {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
+  const open = () => createProgress(() => storage, assert.fail);
+  const start = restoreJourney("walk-right.md");
+  const { target } = currentWalk(start);
+  const almost = addSteps(start, String(target - 1));
+  assert.equal(currentWalk(almost).remaining, 1);
+  open().save(almost);
+  assert.deepEqual(open().readJourney(), almost);
+  const arrived = addSteps(open().readJourney(), "20");
+  assert.equal(currentWalk(arrived).remaining, 0);
+  assert.equal(addSteps(arrived, "1"), null);
+  open().save(arrived);
+  assert.deepEqual(open().readJourney(), arrived);
+  assert.equal(addSteps(open().readJourney(), "1"), null);
+});
+
+test("invalid steps and broken saves cannot award distance", () => {
+  const state = restoreJourney("walk-left.md");
+  for (const input of ["", " ", "0", "-4", "1.5", "1e3", "12 miles", "9007199254740992"]) {
+    assert.equal(addSteps(state, input), null);
+  }
+  assert.equal(restoreJourney("{broken").scene, "start.md");
+  assert.equal(restoreJourney(JSON.stringify({ ...state, steps: -4 })).steps, 0);
+  assert.equal(addSteps(restoreJourney("start.md"), "50"), null);
+});
+
+test("every order of the four walks reaches the right presents and ends on the last return", async () => {
+  const load = async name => parseScene(await readFile(new URL(`../docs/scenes/${name}`, import.meta.url), "utf8"));
+  const start = await load("start.md");
+  const directions = ["forward", "left", "right", "back"];
+  const scenes = new Map();
+  for (const direction of directions) {
+    scenes.set(`walk-${direction}.md`, await load(`walk-${direction}.md`));
+    scenes.set(`${direction}.md`, await load(`${direction}.md`));
+  }
+  const ending = await load("ending.md");
+  assert.equal(ending.choices.length, 0);
+
+  function play(state, remaining) {
+    if (remaining.length === 0) {
+      assert.equal(state.scene, "ending.md");
+      return 1;
+    }
+    assert.equal(state.scene, "start.md");
+    const choices = choicesFor(state, start.choices);
+    assert.deepEqual(choices.map(choice => choice.target), remaining.map(dir => `walk-${dir}.md`));
+    let outcomes = 0;
+    for (const choice of choices) {
+      const walk = arrive(state, choice.target);
+      const { target, destination, remaining: distance } = currentWalk(walk);
+      assert.equal(target, WALKING_TARGETS[directions.length - remaining.length]);
+      assert.equal(distance, target);
+      assert.equal(destination, choice.target.slice("walk-".length));
+      assert.equal(scenes.get(walk.scene).choices.length, 0);
+      const completed = addSteps(walk, String(target));
+      assert.equal(currentWalk(completed).remaining, 0);
+      const gift = arrive(completed, destination);
+      const resumed = restoreJourney(JSON.stringify(gift));
+      assert.deepEqual(resumed, gift);
+      const [back] = choicesFor(resumed, scenes.get(destination).choices);
+      const next = arrive(resumed, back.target);
+      outcomes += play(next, remaining.filter(dir => `${dir}.md` !== destination));
+    }
+    return outcomes;
+  }
+  assert.equal(play(restoreJourney(null), directions), 24);
+});
