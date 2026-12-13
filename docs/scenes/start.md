@@ -1,6 +1,7 @@
-Reaching the crest of the ridge, can see a crossroad ahead.  
 
-If you carry on in the same direction, you will reach the tree line. 
+Reaching the crest of the ridge, you can see a crossroads ahead. "*Which way is it?*"
+
+If you continue forward, you will reach the trees at the base of the mountain. 
 
 If you turn left, cliffs above the ocean. There may be a way down to the water. 
 
@@ -10,7 +11,7 @@ Behind you, the path slopes down back to the bog you have walked through. A stor
 
 
 ## Choices
-- Foward
-- Left
-- Right
-- Back
+- [Forward](walk-forward.md)
+- [Left](walk-left.md)
+- [Right](walk-right.md)
+- [Back](walk-back.md)
