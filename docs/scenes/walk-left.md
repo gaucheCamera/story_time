@@ -1,0 +1,9 @@
+A wide path angles towards the cliffs. 
+
+You smell them first before you hear them, and see them last, seabirds, a huge colony of them, white, black mixed with the grey rocks and patches of vegetation. 
+
+The sea swells and falls below. In the distance, flocks of birds and sprays of water signal the presence of whales, swimming around a small islet. 
+
+Worn and narrow steps lead down to a small stone ledge by the water. A wooden canoe is tied to the rock, rocking with the water. 
+
+The islet is not far, maybe you can see the whales up close. 
