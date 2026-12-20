@@ -99,7 +99,7 @@ stepsForm.addEventListener("submit", event => {
   if (stepsForm.hidden) {
     choicesElement.querySelector("button").focus();
   } else {
-    walkStatus.textContent = "You keep going.";
+    walkStatus.textContent = "You have to keep going...";
     stepsInput.focus();
   }
 });
