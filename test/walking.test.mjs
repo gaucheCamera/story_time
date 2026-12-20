@@ -55,6 +55,48 @@ test("step entries accumulate and stay complete after a reload", () => {
   assert.equal(addSteps(open().readJourney(), "1"), null);
 });
 
+test("a day needs 4,500 steps unless it completes the walk", () => {
+  const start = restoreJourney("walk-left.md");
+  assert.equal(addSteps(start, "4499").scene, "death.md");
+  const almost = addSteps(start, "4500");
+  assert.equal(currentWalk(almost).remaining, 500);
+  assert.equal(addSteps(almost, "499").scene, "death.md");
+  assert.equal(currentWalk(addSteps(almost, "500")).remaining, 0);
+  assert.equal(currentWalk(addSteps(almost, "501")).remaining, 0);
+});
+
+test("death preserves presents and available paths across reloads and retries", async () => {
+  const scenes = preloadScenes(JOURNEY_SCENES, async name =>
+    parseScene(await readFile(new URL(`../docs/scenes/${name}`, import.meta.url), "utf8")));
+  const start = await scenes("start.md");
+  const death = await scenes("death.md");
+  let state = arrive(arrive(null, "forward.md"), "start.md");
+  const available = choicesFor(state, start.choices);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const walk = arrive(state, "walk-left.md");
+    assert.equal(currentWalk(walk).remaining, 15000);
+    const failed = addSteps(addSteps(walk, "9000"), "4499");
+    assert.deepEqual(failed, { scene: "death.md", steps: 0, collected: ["forward.md"] });
+    const resumed = restoreJourney(JSON.stringify(failed));
+    assert.deepEqual(resumed, failed);
+    const choices = choicesFor(resumed, death.choices);
+    assert.deepEqual(choices.map(choice => choice.target), ["start.md"]);
+    state = arrive(resumed, choices[0].target);
+    assert.deepEqual(choicesFor(state, start.choices), available);
+  }
+  const completed = addSteps(arrive(state, "walk-right.md"), "15000");
+  const gift = arrive(completed, currentWalk(completed).destination);
+  const retry = arrive(arrive(gift, "start.md"), "walk-left.md");
+  assert.equal(currentWalk(retry).remaining, 25000);
+});
+
+test("death uses the author's return link or supplies one if omitted", () => {
+  const state = restoreJourney("death.md");
+  const link = { label: "Go back", target: "start.md" };
+  assert.deepEqual(choicesFor(state, [link]), [link]);
+  assert.deepEqual(choicesFor(state, []), [{ label: "Try again", target: "start.md" }]);
+});
+
 test("invalid steps and broken saves cannot award distance", () => {
   const state = restoreJourney("walk-left.md");
   for (const input of ["", " ", "0", "-4", "1.5", "1e3", "12 miles", "9007199254740992"]) {

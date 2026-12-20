@@ -2,7 +2,9 @@ import { isSceneName } from "./scene.js";
 
 // In journey order, whichever direction the reader chooses first.
 export const WALKING_TARGETS = [5000, 15000, 25000, 35000];
+const DAILY_MINIMUM = 4500;
 export const START_SCENE = "start.md";
+const DEATH_SCENE = "death.md";
 const END_SCENE = "ending.md";
 
 const walks = new Map([
@@ -12,7 +14,7 @@ const walks = new Map([
   ["walk-back.md", "back.md"],
 ]);
 const presents = new Set(walks.values());
-export const JOURNEY_SCENES = [START_SCENE, END_SCENE, ...walks.keys(), ...presents];
+export const JOURNEY_SCENES = [START_SCENE, DEATH_SCENE, END_SCENE, ...walks.keys(), ...presents];
 
 export function arrive(previous, scene) {
   const collected = previous ? [...previous.collected] : [];
@@ -43,6 +45,9 @@ export function restoreJourney(saved) {
 }
 
 export function choicesFor(state, choices) {
+  if (state.scene === DEATH_SCENE && choices.length === 0) {
+    return [{ label: "Try again", target: START_SCENE }];
+  }
   if (state.scene === START_SCENE) {
     return choices.filter(choice => !state.collected.includes(walks.get(choice.target)));
   }
@@ -65,6 +70,8 @@ export function addSteps(state, input) {
   if (!walk?.remaining || !/^\d+$/.test(input.trim())) return null;
   const steps = Number(input);
   if (!Number.isSafeInteger(steps) || steps < 1) return null;
+  // Each entry is one day. Reaching the destination always counts as success.
+  if (steps < DAILY_MINIMUM && steps < walk.remaining) return arrive(state, DEATH_SCENE);
   const credited = Math.min(steps, walk.remaining);
   return { ...state, steps: state.steps + credited };
 }

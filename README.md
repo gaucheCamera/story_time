@@ -38,6 +38,12 @@ You hear *one quiet step*.
 
 The supported Markdown subset is paragraphs, an optional `#` scene title, `##` subheadings, `*italics*`, `**bold**`, and `> blockquotes`. Leave blank lines around headings and quotes. Choice labels are plain text. Raw HTML displays as text. Images, prose hyperlinks, lists, tables, embeds, Obsidian `[[wikilinks]]` and other Markdown extensions are not implemented.
 
+### Walks and the chase
+
+Each valid step entry represents one day. The reader does not check the calendar. The four walks require 5,000, 15,000, 25,000 and 35,000 steps in the order the reader collects presents.
+
+A day below 4,500 steps leads to `death.md` unless those steps finish the walk. Death clears only the current walk's steps. Use `- [Go back](start.md)` under `## Choices` to return to the crossroads with the same presents and remaining directions. If you omit the choices from `death.md`, the reader supplies a **Try again** button. Only collecting another present raises the next target.
+
 ### Draft options
 
 Keep planned options as plain bullets under `## Choices` until you are ready to connect them. These notes stay in the Markdown file and do not appear as buttons or require destination files. A bare `-` is also accepted as a placeholder.

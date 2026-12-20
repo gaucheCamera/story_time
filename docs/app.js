@@ -93,6 +93,11 @@ stepsForm.addEventListener("submit", event => {
     stepsInput.reportValidity();
     return;
   }
+  if (next.scene !== journey.scene) {
+    // Let the reader save the new scene only after it loads successfully.
+    reader.go(next.scene);
+    return;
+  }
   journey = next;
   progress.save(journey);
   showWalk(currentWalk(journey));
