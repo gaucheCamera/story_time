@@ -9,6 +9,7 @@ If you turn right, a road of sandstone slabs, a wooden sign with a faded name.
 
 Behind you, the path slopes down back to the bog you have walked through. A storm is approaching. 
 
+*Am I alone?*
 
 ## Choices
 - [Forward](walk-forward.md)
