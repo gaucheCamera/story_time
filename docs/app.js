@@ -73,11 +73,11 @@ function addButton(label, target) {
 
 function showWalk(walk) {
   const arrived = walk.remaining === 0;
-  walkStatus.textContent = arrived ? "You’ve arrived." : "";
+  walkStatus.textContent = "";
   stepsForm.hidden = arrived;
   stepsForm.reset();
   stepsInput.setCustomValidity("");
-  if (arrived) addButton("Continue", walk.destination);
+  if (arrived) addButton("You have arrived", walk.destination);
 }
 
 stepsInput.addEventListener("input", () => {
