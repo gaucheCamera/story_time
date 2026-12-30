@@ -1,7 +1,7 @@
 import { isSceneName } from "./scene.js";
 
 // In journey order, whichever direction the reader chooses first.
-export const WALKING_TARGETS = [5000, 15000, 25000, 35000];
+export const WALKING_TARGETS = [5000, 15000, 17500, 20000];
 const DAILY_MINIMUM = 4500;
 export const START_SCENE = "start.md";
 const DEATH_SCENE = "death.md";

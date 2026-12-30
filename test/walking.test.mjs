@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { parseScene } from "../docs/scene.js";
 import { createProgress, preloadScenes } from "../docs/reader.js";
 import {
-  JOURNEY_SCENES, WALKING_TARGETS, addSteps, arrive, choicesFor, currentWalk, restoreJourney
+  JOURNEY_SCENES, addSteps, arrive, choicesFor, currentWalk, restoreJourney
 } from "../docs/walking.js";
 
 test("the fourth return can open the ending after the preview server stops", async () => {
@@ -55,6 +55,17 @@ test("step entries accumulate and stay complete after a reload", () => {
   assert.equal(addSteps(open().readJourney(), "1"), null);
 });
 
+test("an existing second walk keeps its first present and finishes at 15,000 steps", () => {
+  const saved = '{"scene":"walk-left.md","collected":["forward.md"],"steps":9000}';
+  const resumed = restoreJourney(saved);
+  assert.deepEqual(resumed.collected, ["forward.md"]);
+  assert.equal(currentWalk(resumed).remaining, 6000);
+  const completed = addSteps(resumed, "6000");
+  assert.equal(currentWalk(completed).remaining, 0);
+  const gift = arrive(completed, currentWalk(completed).destination);
+  assert.deepEqual(gift.collected, ["forward.md", "left.md"]);
+});
+
 test("a day needs 4,500 steps unless it completes the walk", () => {
   const start = restoreJourney("walk-left.md");
   assert.equal(addSteps(start, "4499").scene, "death.md");
@@ -87,7 +98,7 @@ test("death preserves presents and available paths across reloads and retries", 
   const completed = addSteps(arrive(state, "walk-right.md"), "15000");
   const gift = arrive(completed, currentWalk(completed).destination);
   const retry = arrive(arrive(gift, "start.md"), "walk-left.md");
-  assert.equal(currentWalk(retry).remaining, 25000);
+  assert.equal(currentWalk(retry).remaining, 17500);
 });
 
 test("death uses the author's return link or supplies one if omitted", () => {
@@ -111,6 +122,7 @@ test("every order of the four walks reaches the right presents and ends on the l
   const load = async name => parseScene(await readFile(new URL(`../docs/scenes/${name}`, import.meta.url), "utf8"));
   const start = await load("start.md");
   const directions = ["forward", "left", "right", "back"];
+  const expectedSteps = [5000, 15000, 17500, 20000];
   const scenes = new Map();
   for (const direction of directions) {
     scenes.set(`walk-${direction}.md`, await load(`walk-${direction}.md`));
@@ -131,11 +143,13 @@ test("every order of the four walks reaches the right presents and ends on the l
     for (const choice of choices) {
       const walk = arrive(state, choice.target);
       const { target, destination, remaining: distance } = currentWalk(walk);
-      assert.equal(target, WALKING_TARGETS[directions.length - remaining.length]);
+      assert.equal(target, expectedSteps[directions.length - remaining.length]);
       assert.equal(distance, target);
       assert.equal(destination, choice.target.slice("walk-".length));
       assert.equal(scenes.get(walk.scene).choices.length, 0);
-      const completed = addSteps(walk, String(target));
+      const almost = addSteps(walk, String(target - 1));
+      assert.equal(currentWalk(almost).remaining, 1);
+      const completed = addSteps(almost, "1");
       assert.equal(currentWalk(completed).remaining, 0);
       const gift = arrive(completed, destination);
       const resumed = restoreJourney(JSON.stringify(gift));
